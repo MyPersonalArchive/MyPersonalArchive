@@ -1,6 +1,8 @@
 using Backend.Core.Cqrs.Infrastructure;
 using Backend.Core.Cqrs.Infrastructure.Requirements;
 using Backend.Core.Providers.Store;
+using Backend.Core.MultiTenant;
+using Backend.Core.MultiTenant.Services;
 using Backend.Mpa.Core.Services;
 using Backend.Mpa.Core.Store;
 

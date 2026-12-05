@@ -1,16 +1,13 @@
-using System.Security.Claims;
+using Backend.Core.Authentication.Configuration;
 using Backend.Core.Cqrs.Infrastructure;
 using Backend.Core.Cqrs.Infrastructure.Requirements;
-using Backend.WebApi.Configuration;
 using Microsoft.Extensions.Options;
 
-namespace Backend.WebApi.Cqrs;
+namespace Backend.Core.Authentication.Cqrs;
 
 [AuthenticationNotRequired]
 public class GetAuthSettings : IQuery<GetAuthSettings, GetAuthSettings.Response>
 {
-	// no properties needed for this query, as it retrieves authentication settings
-
 	public class Response
 	{
 		required public string? OidcAuthUrl { get; set; }
@@ -27,7 +24,6 @@ public class AuthSettingsHandler : IQueryHandler<GetAuthSettings, GetAuthSetting
 	{
 		_oidcConfig = oidcConfig.Value;
 	}
-
 
 	public GetAuthSettings.Response Handle(GetAuthSettings query)
 	{

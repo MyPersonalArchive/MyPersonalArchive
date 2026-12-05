@@ -11,7 +11,7 @@
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 
 		<ProjectReference Include="../Backend.Core/Backend.Core.csproj" />
-		<ProjectReference Include="../Backend.Mpa.DbModel/Backend.Mpa.DbModel.csproj" />
-	</ItemGroup>
+		<ProjectReference Include="../Backend.Core.MultiTenant/Backend.Core.MultiTenant.csproj" />
+		</ItemGroup>
 
 </Project>

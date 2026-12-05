@@ -11,7 +11,7 @@ export const useEmailProvidersPrefetching = () => {
 	const apiClient = useApiClient()
 
 	useEffect(() => {
-		apiClient.query<GetResponse[]>("GetEmailProviders")
+		apiClient.query<GetResponse[]>("GetExternalAccountProviders")
 			.then(emailProvidersFromResponse => {
 				setEmailProviders(emailProvidersFromResponse!)
 			})
@@ -20,7 +20,7 @@ export const useEmailProvidersPrefetching = () => {
 	useSignalR((message: SignalRMessage) => {
 		switch (message.messageType) {
 			case "EmailProvidersUpdated": {
-				apiClient.query<GetResponse[]>("GetEmailProviders")
+				apiClient.query<GetResponse[]>("GetExternalAccountProviders")
 					.then(emailProvidersFromResponse => {
 						setEmailProviders(emailProvidersFromResponse!)
 					})

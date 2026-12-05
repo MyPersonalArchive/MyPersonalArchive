@@ -4,7 +4,7 @@ using Backend.Core.Infrastructure;
 using Backend.Core.Services;
 
 
-namespace Backend.Mpa.Core.Cqrs;
+namespace Backend.Core.MultiTenant.Cqrs;
 
 
 [RequireOrganizationId]

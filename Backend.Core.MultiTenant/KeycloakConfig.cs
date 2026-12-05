@@ -1,4 +1,4 @@
-namespace Backend.Mpa.Core;
+namespace Backend.Core.MultiTenant;
 
 public class KeycloakConfig
 {

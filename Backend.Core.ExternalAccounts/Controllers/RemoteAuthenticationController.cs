@@ -7,11 +7,11 @@ using Microsoft.AspNetCore.WebUtilities;
 using Backend.Core.Authentication;
 using System.Net.Http.Headers;
 using Backend.Core.Infrastructure;
-using Backend.Mpa.EmailIngestion.Services;
+using Backend.Core.ExternalAccounts.Services;
 using Microsoft.AspNetCore.Http;
 
 
-namespace Backend.Mpa.EmailIngestion.Controllers;
+namespace Backend.Core.ExternalAccounts.Controllers;
 
 [ApiController]
 [Route("api/[Controller]")]
@@ -59,7 +59,7 @@ public class RemoteAuthenticationController : ControllerBase
 		[FromQuery(Name = "auth-type")] string authType,
 		[FromQuery(Name = "return-url")] string returnUrl,
 		[FromServices] IAmbientDataResolver ambientDataResolver,
-		[FromServices] EmailProviderService emailProviderService
+		[FromServices] ExternalAccountProviderService emailProviderService
 	)
 	{
 		var tenantId = ambientDataResolver.GetCurrentTenantId();
@@ -68,9 +68,9 @@ public class RemoteAuthenticationController : ControllerBase
 			return BadRequest("Missing tenant ID. Tenant ID is required to start authentication.");
 		}
 
-		var emailProviderSettings = await emailProviderService.GetEmailProviderSettingsAsync();
+		var emailProviderSettings = await emailProviderService.GetExternalAccountProviderSettingsAsync();
 
-		var providerSettings = emailProviderSettings.EmailProviders
+		var providerSettings = emailProviderSettings.ExternalAccountProviders
 			.FirstOrDefault(p => p.Provider == providerName) ?? throw new Exception("Unknown email provider");
 
 		var authTypeSettings = providerSettings.AuthTypes
@@ -78,10 +78,10 @@ public class RemoteAuthenticationController : ControllerBase
 
 		switch (authTypeSettings)
 		{
-			case EmailProviderSettings.OAuthAuthType oauthSettings:
+			case ExternalAccountProviderSettings.OAuthAuthType oauthSettings:
 				return StartAuthenticationWithOAuth(providerName, oauthSettings, returnUrl, tenantId);
 
-			case EmailProviderSettings.BasicAuthType:
+			case ExternalAccountProviderSettings.BasicAuthType:
 				return BadRequest("Basic auth does not support remote authentication flow");
 
 			default:
@@ -90,7 +90,7 @@ public class RemoteAuthenticationController : ControllerBase
 	}
 
 	private IActionResult StartAuthenticationWithOAuth(string providerName,
-													EmailProviderSettings.OAuthAuthType oauthSettings,
+													ExternalAccountProviderSettings.OAuthAuthType oauthSettings,
 													string returnUrl,
 													string tenantId)
 	{
@@ -128,7 +128,7 @@ public class RemoteAuthenticationController : ControllerBase
 		[FromQuery(Name = "state")] string encodedState,
 		[FromQuery] string code,
 		[FromServices] ExternalAccountService externalAccountSettingsService,
-		[FromServices] EmailProviderService emailProviderService
+		[FromServices] ExternalAccountProviderService emailProviderService
 		)
 	{
 		var state = JsonSerializer.Deserialize<AuthState>(Uri.UnescapeDataString(encodedState), JsonSerializerDefaults.Options);
@@ -152,15 +152,15 @@ public class RemoteAuthenticationController : ControllerBase
 			return BadRequest("Missing code");
 		}
 
-		var emailProviderSettings = await emailProviderService.GetEmailProviderSettingsAsync();
+		var emailProviderSettings = await emailProviderService.GetExternalAccountProviderSettingsAsync();
 
-		var providerSettings = emailProviderSettings.EmailProviders
+		var providerSettings = emailProviderSettings.ExternalAccountProviders
 			.FirstOrDefault(p => p.Provider == state.Provider) ?? throw new Exception("Unknown email provider");
 
 		var authTypeSettings = providerSettings.AuthTypes
 			.FirstOrDefault(a => a.GetType().Name.StartsWith(state.AuthenticationType, StringComparison.OrdinalIgnoreCase)) ?? throw new Exception("Unknown auth type");
 
-		if (authTypeSettings is not EmailProviderSettings.OAuthAuthType oauthSettings)
+		if (authTypeSettings is not ExternalAccountProviderSettings.OAuthAuthType oauthSettings)
 		{
 			return BadRequest("Invalid auth type in state");
 		}
@@ -190,7 +190,7 @@ public class RemoteAuthenticationController : ControllerBase
 	}
 
 
-	private async Task<string> ResolveEmailAddress(JsonElement tokenResponse, EmailProviderSettings.OAuthAuthType oauthSettings, string accessToken)
+	private async Task<string> ResolveEmailAddress(JsonElement tokenResponse, ExternalAccountProviderSettings.OAuthAuthType oauthSettings, string accessToken)
 	{
 		// If provider returns an id_token (e.g. Google with OpenID Connect), extract email from JWT
 		if (tokenResponse.TryGetProperty("id_token", out var idToken))
@@ -222,7 +222,7 @@ public class RemoteAuthenticationController : ControllerBase
 	}
 
 
-	private async Task<JsonElement> ExchangeAuthorizationCodeForTokens(string code, EmailProviderSettings.OAuthAuthType oauthSettings)
+	private async Task<JsonElement> ExchangeAuthorizationCodeForTokens(string code, ExternalAccountProviderSettings.OAuthAuthType oauthSettings)
 	{
 		using var client = new HttpClient();    //TODO: reuse HttpClient from DI
 

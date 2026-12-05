@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 
-namespace Backend.Mpa.Core;
+namespace Backend.Core.MultiTenant;
 
 [RegisterService(ServiceLifetime.Scoped, RegistrationMode.RegisterAsSelf)]
 public class KeycloakAuthHandler : DelegatingHandler

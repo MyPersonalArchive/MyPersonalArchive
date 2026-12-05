@@ -1,9 +1,9 @@
 using Backend.Core.Authentication;
 using Backend.Core.Cqrs.Infrastructure;
 using Backend.Core.Cqrs.Infrastructure.Requirements;
-using Backend.Mpa.EmailIngestion.Services;
+using Backend.Core.ExternalAccounts.Services;
 
-namespace Backend.Mpa.EmailIngestion.Cqrs;
+namespace Backend.Core.ExternalAccounts.Cqrs;
 
 
 public class ExternalAccount

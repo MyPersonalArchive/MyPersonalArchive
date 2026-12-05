@@ -2,10 +2,10 @@ using Backend.Core.Cqrs.Infrastructure;
 using Backend.Core.Cqrs.Infrastructure.Requirements;
 using Backend.Core.Providers.Store;
 using Backend.Core.Services;
-using Backend.Mpa.Core.Services;
+using Backend.Core.MultiTenant.Services;
 
 
-namespace Backend.Mpa.Core.Cqrs;
+namespace Backend.Core.MultiTenant.Cqrs;
 
 
 [RequireOrganizationId]

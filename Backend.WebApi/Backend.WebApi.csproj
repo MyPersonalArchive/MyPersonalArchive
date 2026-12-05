@@ -13,16 +13,12 @@
 		<PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.10" />
 		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.2" />
 		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.10" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-			<PrivateAssets>all</PrivateAssets>
-		</PackageReference>
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="../Backend.Mpa.DbModel/Backend.Mpa.DbModel.csproj" />
+		<ProjectReference Include="../Backend.Core.Authentication/Backend.Core.Authentication.csproj" />
 		<ProjectReference Include="../Backend.Core/Backend.Core.csproj" />
+		<ProjectReference Include="../Backend.Core.MultiTenant/Backend.Core.MultiTenant.csproj" />
 		<ProjectReference Include="../Backend.Mpa.EmailIngestion/Backend.Mpa.EmailIngestion.csproj" />
 		<ProjectReference Include="../Backend.Mpa.Core/Backend.Mpa.Core.csproj" />
 	</ItemGroup>

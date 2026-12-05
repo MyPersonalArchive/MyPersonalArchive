@@ -4,7 +4,7 @@ using Backend.Core.Services;
 using Backend.Core.Services.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Backend.Mpa.Core.Services;
+namespace Backend.Core.MultiTenant.Services;
 
 [RegisterService(ServiceLifetime.Scoped)]
 public class TierService : SettingsServiceBase<TierSettings>

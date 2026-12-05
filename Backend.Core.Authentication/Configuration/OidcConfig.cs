@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Configuration;
 
-namespace Backend.WebApi.Configuration;
+namespace Backend.Core.Authentication.Configuration;
 
 public class OidcConfig
 {

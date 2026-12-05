@@ -3,12 +3,10 @@ using System.Text.Json.Serialization;
 using Backend.Core.Authentication;
 using Backend.Core.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
-// using Backend.WebApi.Services;
-// using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.AspNetCore.WebUtilities;
-using Backend.Mpa.EmailIngestion.Services;
+using Backend.Core.ExternalAccounts.Services;
 
-namespace Backend.Mpa.EmailIngestion;
+namespace Backend.Core.ExternalAccounts;
 
 
 [RegisterService(ServiceLifetime.Scoped)]
@@ -21,7 +19,7 @@ public class AccessTokenHelper
 		_httpClient = httpClient;
 	}
 
-	public async Task<IAuthContext> RefreshAccessTokenIfNeeded(IAuthContext auth, EmailProviderSettings.IAuthType authType)
+	public async Task<IAuthContext> RefreshAccessTokenIfNeeded(IAuthContext auth, ExternalAccountProviderSettings.IAuthType authType)
 	{
 		if (auth is not OAuthContext oauth || oauth.AccessToken == null || oauth.ExpiresAt > DateTime.UtcNow.Add(TimeSpan.FromMinutes(2)))
 		{
@@ -36,7 +34,7 @@ public class AccessTokenHelper
 	/// Unconditionally refreshes the access token, regardless of expiry timestamp.
 	/// Use when the server rejects the token despite our clock saying it's valid.
 	/// </summary>
-	public async Task<IAuthContext> ForceRefreshAccessToken(IAuthContext auth, EmailProviderSettings.IAuthType authType)
+	public async Task<IAuthContext> ForceRefreshAccessToken(IAuthContext auth, ExternalAccountProviderSettings.IAuthType authType)
 	{
 		if (auth is not OAuthContext oauth)
 		{
@@ -48,7 +46,7 @@ public class AccessTokenHelper
 			throw new InvalidOperationException("No refresh token available. User must re-authenticate.");
 		}
 
-		if (authType is not EmailProviderSettings.OAuthAuthType oauthAuthType)
+		if (authType is not ExternalAccountProviderSettings.OAuthAuthType oauthAuthType)
 		{
 			throw new ArgumentException("Invalid auth type for OAuth token refresh.");
 		}

@@ -17,7 +17,7 @@ containerNames: `["tenant", "-1", "user", "admin@localhost"]`, filename: `"store
 
 ## Requirements constraints
 - IFileStore will be used for files at system-level, tenant-level and user-level 
-(EmailProviderSettings.json at system-level vs. StoredFilterSettings.json at tenant-level vs. ExternalAccountSettings.json at user-level)
+(ExternalAccountProviderSettings.json at system-level vs. StoredFilterSettings.json at tenant-level vs. ExternalAccountSettings.json at user-level)
 
 - IObjectStore will only be used at tenant-level. Objects are always pr. tenant
 

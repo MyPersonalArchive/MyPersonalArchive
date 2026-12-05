@@ -1,9 +1,10 @@
 using Backend.Core.Authentication;
 using Backend.Core.Infrastructure;
-using Backend.Mpa.EmailIngestion.Services;
+using Backend.Core.ExternalAccounts.Services;
 using MailKit.Net.Imap;
 using MailKit.Security;
 using Microsoft.Extensions.DependencyInjection;
+using Backend.Core.ExternalAccounts;
 
 namespace Backend.Mpa.EmailIngestion;
 
@@ -11,11 +12,11 @@ namespace Backend.Mpa.EmailIngestion;
 public class ImapClientFactory
 {
 	private readonly ExternalAccountService _externalAccountService;
-	private readonly EmailProviderService _emailProviderService;
+	private readonly ExternalAccountProviderService _emailProviderService;
 	private readonly AccessTokenHelper _accessTokenHelper;
 
 	public ImapClientFactory(ExternalAccountService externalAccountService,
-		EmailProviderService emailProviderService,
+		ExternalAccountProviderService emailProviderService,
 		AccessTokenHelper accessTokenHelper)
 	{
 		_externalAccountService = externalAccountService;
@@ -28,9 +29,9 @@ public class ImapClientFactory
 		var externalAccountSettings = await _externalAccountService.GetExternalAccountSettingsAsync();
 		var externalAccount = externalAccountSettings.GetExternalAccount(externalAccountId);
 
-		var emailProviderSettings = await _emailProviderService.GetEmailProviderSettingsAsync();
+		var emailProviderSettings = await _emailProviderService.GetExternalAccountProviderSettingsAsync();
 		var authType = emailProviderSettings.GetAuthType(externalAccount.Provider, externalAccount.Credentials.Type);
-		var emailProvider = emailProviderSettings.GetEmailProvider(externalAccount.Provider);
+		var emailProvider = emailProviderSettings.GetExternalAccountProvider(externalAccount.Provider);
 
 		var auth = externalAccount.Credentials;
 
@@ -60,10 +61,16 @@ public class ImapClientFactory
 	}
 
 
-	private static async Task<IImapClient> ConnectAsync(IAuthContext auth, string emailAddress, EmailProviderSettings.EmailProvider emailProvider)
+	private static async Task<IImapClient> ConnectAsync(IAuthContext auth, string emailAddress, ExternalAccountProviderSettings.ExternalAccountProvider emailProvider)
 	{
+		var emailService = emailProvider.Services
+			.OfType<ExternalAccountProviderSettings.EmailServiceSettings>()
+			.SingleOrDefault()
+			?? throw new InvalidOperationException($"External account provider '{emailProvider.Provider}' has no email service settings.");
+		var secureSocketOptions = Enum.Parse<SecureSocketOptions>(emailService.SecureSocketOptions);
+
 		var imapClient = new ImapClient();
-		await imapClient.ConnectAsync(emailProvider.ImapHost, emailProvider.ImapPort, SecureSocketOptions.SslOnConnect);
+		await imapClient.ConnectAsync(emailService.ImapHost, emailService.ImapPort, secureSocketOptions);
 
 		switch (auth)
 		{

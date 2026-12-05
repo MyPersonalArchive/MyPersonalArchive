@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 using Backend.Core.Infrastructure;
 using Microsoft.Extensions.Options;
 
-namespace Backend.Mpa.Core;
+namespace Backend.Core.MultiTenant;
 
 public class KeycloakOrganizationClient
 {

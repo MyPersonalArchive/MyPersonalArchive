@@ -6,7 +6,7 @@ using Backend.Core.Services.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
 
-namespace Backend.Mpa.EmailIngestion.Services;
+namespace Backend.Core.ExternalAccounts.Services;
 
 
 [RegisterService(ServiceLifetime.Scoped)]

@@ -1,30 +1,27 @@
 using System.Security.Claims;
 using System.IdentityModel.Tokens.Jwt;
 using Backend.Core;
-using Backend.Mpa.DbModel.Database;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Backend.WebApi.Configuration;
-using Backend.Mpa.DbModel.Database.EntityModels;
+using Backend.Core.Authentication.Configuration;
+using Backend.Core.Authentication.Services;
 
-namespace Backend.WebApi.Controllers;
+namespace Backend.Core.Authentication.Controllers;
 
 [ApiController]
 [Route("api/Authentication")]
 public class LocalAuthenticationController : ControllerBase
 {
-	private readonly MpaDbContext _dbContext;
 	private readonly PasswordHasher _passwordHasher;
+	private readonly LocalAuthenticationService _localAuthenticationService;
 
-
-	public LocalAuthenticationController(MpaDbContext dbContext, PasswordHasher passwordHasher)
+	public LocalAuthenticationController(PasswordHasher passwordHasher, LocalAuthenticationService localAuthenticationService)
 	{
-		_dbContext = dbContext;
 		_passwordHasher = passwordHasher;
+		_localAuthenticationService = localAuthenticationService;
 	}
 
 
@@ -37,9 +34,7 @@ public class LocalAuthenticationController : ControllerBase
 			return BadRequest("Unable to login");
 		}
 
-		var user = await _dbContext.Users
-			.Include(user => user.Tenants)
-			.SingleOrDefaultAsync(user => user.Username == request.Username);
+		var user = (await _localAuthenticationService.GetLocalAuthenticationSettingsAsync()).Users.FirstOrDefault(u => u.Username == request.Username);
 		if (user == null)
 		{
 			return Unauthorized("Unable to login");
@@ -69,11 +64,11 @@ public class LocalAuthenticationController : ControllerBase
 
 		var identity = new ClaimsIdentity(
 			[
-				new Claim(ClaimTypes.NameIdentifier, user.Username),
-				new Claim(ClaimTypes.GivenName, user.Fullname),
+				new Claim(type: ClaimTypes.NameIdentifier, user.Username),
+				new Claim(type: ClaimTypes.GivenName, user.Fullname),
 				new Claim("organization", organization),
-				..roles.Select(role => new Claim(ClaimTypes.Role, role)),
-				new Claim(ClaimTypes.Email, "dummy.email@example.com"), // Placeholder for email claim; adjust as needed
+				..roles.Select(role => new Claim(type: ClaimTypes.Role, role)),
+				new Claim(type: ClaimTypes.Email, user.Email), // Placeholder for email claim; adjust as needed
 			], "Cookies");
 		await HttpContext.SignInAsync(
 				CookieAuthenticationDefaults.AuthenticationScheme,

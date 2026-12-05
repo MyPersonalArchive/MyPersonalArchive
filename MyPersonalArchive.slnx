@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="Backend.Core.Authentication/Backend.Core.Authentication.csproj" />
+  <Project Path="Backend.Core.ExternalAccounts/Backend.Core.ExternalAccounts.csproj" />
+  <Project Path="Backend.Core.MultiTenant/Backend.Core.MultiTenant.csproj" />
   <Project Path="Backend.Core/Backend.Core.csproj" />
   <Project Path="Backend.Mpa.Core/Backend.Mpa.Core.csproj" />
   <Project Path="Backend.Mpa.DbModel/Backend.Mpa.DbModel.csproj" />

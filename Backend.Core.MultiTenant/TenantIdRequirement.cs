@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 
+namespace Backend.Core.MultiTenant;
 
 /// <summary>
 /// Checks that the tenant ID provided in the "X-Tenant-Id" header is among the allowed tenants in the user's claims.
@@ -9,8 +11,6 @@ public class TenantIdRequirement : IAuthorizationRequirement
 {
 }
 
-
-// Handler
 public class OrganizationRequirementAuthorizationHandler : AuthorizationHandler<TenantIdRequirement>
 {
 	private readonly IHttpContextAccessor _httpContextAccessor;
@@ -26,7 +26,7 @@ public class OrganizationRequirementAuthorizationHandler : AuthorizationHandler<
 		var user = httpContext?.User;
 		var organization = user?.FindFirst("organization")?.Value;
 
-		if (organization == null)
+		if (organization is null)
 		{
 			context.Fail();
 			return Task.CompletedTask;
