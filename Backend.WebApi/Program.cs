@@ -63,7 +63,7 @@ public static class Program
 		builder.Services.AddHttpClient();
 		builder.Services.AddOptions();
 
-		builder.Services.AddScoped<ImapClient>();
+		// builder.Services.AddScoped<ImapClient>();
 
 		builder.RegisterEndpoints();
 		builder.RegisterSignalRServices();
